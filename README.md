@@ -2,7 +2,9 @@
 
 **English** · [繁體中文](README.zh-TW.md)
 
-A chibi companion for the **Claude Code desktop app**. It sits in the bottom-right corner of the chat and changes picture with what Claude is doing.
+A chibi companion for the **Claude Code desktop app**. It sits at the right end of the band above the prompt box and changes picture with what Claude is doing. The band is part of the chat column, so the chibi moves with the chat when you open a side panel and is never covered by one.
+
+> This is a fork of [UNKNOWNREM/chibi-theme-for-claude-code](https://github.com/UNKNOWNREM/chibi-theme-for-claude-code). The original draws the chibi on the window's backdrop, where side panels cover it; this version draws it in the band above the prompt instead, and adds `/chibi bg`.
 
 Set **owl** (default, original):
 
@@ -26,28 +28,30 @@ Set **book** (derived from another creator's character, see below):
 At the prompt of a terminal session:
 
 ```
-/plugin install chibi-theme-for-claude-code --marketplace UNKNOWNREM/chibi-theme-for-claude-code
+/plugin install chibi-theme-for-claude-code --marketplace minh-ht/chibi-theme-for-claude-code
 ```
 
 From a shell:
 
 ```bash
-claude plugin install chibi-theme-for-claude-code --marketplace UNKNOWNREM/chibi-theme-for-claude-code
+claude plugin install chibi-theme-for-claude-code --marketplace minh-ht/chibi-theme-for-claude-code
 ```
 
-In the desktop app, where `/plugin` does not run: click **+** next to the prompt box, then **Plugins**, **Add marketplace** with `UNKNOWNREM/chibi-theme-for-claude-code`, then **Add plugin**.
+In the desktop app, where `/plugin` does not run: click **+** next to the prompt box, then **Plugins**, **Add marketplace** with `minh-ht/chibi-theme-for-claude-code`, then **Add plugin**.
 
 ## Use
 
 - `/chibi` or `/chibi on` — turn it on (it also turns on at the start of each session)
-- `/chibi off` — turn it off for this session
+- `/chibi off` — hide it for this session
 - `/chibi set owl` or `/chibi set book` — pick the picture set (remembered across sessions)
 - `/chibi demo` — cycle through all six pictures every 3.5 s; `/chibi on` ends the preview
+- `/chibi bg dark`, `/chibi bg light` or `/chibi bg off` — the color behind the chibi inside the band (remembered across sessions). The band gets no light/dark signal from the app, so pick the one that matches your theme; `off` leaves the band's own gray
 
 ## Notes
 
-- It draws only in the desktop app. A session has one theme at a time, so it replaces any other backdrop mod's theme.
-- It reacts to events only (prompt sent, tool run, turn finished). It does not read your prompt text, makes no network requests, starts no processes and reads no files of yours. The only thing it keeps is the picture set you chose, in the plugin's own small settings store.
+- It draws only in the desktop and mobile apps, which draw SVG; the terminal shows nothing. It doesn't touch the session's theme, so it works alongside backdrop mods.
+- The band is a real row above the prompt: the chibi (96 px tall) pushes the conversation up by its height. The gray frame around the band is the app's own; `/chibi bg` paints only the area inside it. When the app shows a survey in the band, the chibi steps aside.
+- It reacts to events only (prompt sent, tool run, turn finished). It does not read your prompt text, makes no network requests, starts no processes and reads no files of yours. The only things it keeps are the picture set and background you chose, in the plugin's own small settings store.
 - Each picture is a pixel-vector drawing embedded in the SVG, because the desktop app does not load images inside an SVG. The pictures are small and blocky by design.
 - Two sets of six pictures. **owl** is original AI-generated artwork by the author (MIT). **book** is AI-generated from a character illustration by ZipZipPipe ([original](https://www.bilibili.com/opus/1239937623660691478)), via a setting sheet submitted by Ninon ([#124](https://github.com/lmy414/ai-girl-stickers/issues/124)); the archive lists its license status as unknown, and it is **not** covered by the MIT license. See `NOTICE.md`.
 

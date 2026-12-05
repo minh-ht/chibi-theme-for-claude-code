@@ -1,28 +1,50 @@
+import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, Timer } from 'claude-code'
 
-import { isSetName, parseScene, sceneFor, sceneName } from './scene'
-import type { SetName, State } from './scene'
+import type { Bg } from '../types'
+import { isSetName, spriteSvg } from './scene'
+import type { State } from './scene'
 
 const COMMAND = 'chibi'
 const SET_KEY = 'set'
-const SET_NAMES = 'owl（原創）、book（抱書）'
+const BG_KEY = 'bg'
+const SET_NAMES = 'owl (original), book'
 
-// 狀態對應的情境：
-//   idle      待機：開啟時、被中斷時、出錯後的回合結束
-//   thinking  思考：你送出提問後
-//   working   工作：Claude 執行工具時
-//   error     出錯：工具失敗或被拒絕
-//   happy     開心：回合順利結束（6 秒後回待機）
-//   rest      休息：待機超過 5 分鐘沒有任何動作
+// The chibi sits at the right end of the band above the prompt. The band is
+// part of the chat column, so it moves with the chat when a side panel opens
+// and is never covered by one.
+//
+// States:
+//   idle      on start, after an interrupt, after a turn that had an error
+//   thinking  right after you send a prompt
+//   working   while Claude runs a tool
+//   error     a tool failed or was denied
+//   happy     a turn finished without errors (6 s, then idle)
+//   rest      idle for 5 minutes
+const HEIGHT = 96
 const HAPPY_MS = 6000
 const REST_MS = 5 * 60 * 1000
 const DEMO_MS = 3500
 const ORDER: State[] = ['idle', 'thinking', 'working', 'happy', 'error', 'rest']
 
-// 模組變數：重載後歸零
-let current: State = 'idle'
-let activeSet: SetName = 'owl'
-let isOn = true
+// The band gets no light/dark signal, so the person picks the paint behind the
+// chibi with /chibi bg. It covers the band's gray inside its frame.
+const BG_COLORS: Record<Bg, string | undefined> = {
+  dark: '#191919',
+  light: '#faf9f5',
+  off: undefined,
+}
+
+const mood = atom({ plugin: 'chibi-theme-for-claude-code', key: 'mood' } as const, 'idle')
+const set = atom({ plugin: 'chibi-theme-for-claude-code', key: 'set' } as const, 'owl')
+const bg = atom({ plugin: 'chibi-theme-for-claude-code', key: 'bg' } as const, 'dark')
+const isOn = atom({ plugin: 'chibi-theme-for-claude-code', key: 'isOn' } as const, true)
+
+function isBg(value: unknown): value is Bg {
+  return value === 'dark' || value === 'light' || value === 'off'
+}
+
+// Module variables: they start over on a reload.
 let isDemo = false
 let hadError = false
 let demoIndex = 0
@@ -33,18 +55,10 @@ function cancelTimer(): void {
   timer = undefined
 }
 
-// 切換狀態 = 以另一個場景名重設主題；失敗只回報狀態列，絕不影響對話或工具
 async function show($: EngineInterface, state: State, force = false): Promise<void> {
-  if (!isOn || (!force && (isDemo || state === current))) return
-  current = state
+  if (!force && isDemo) return
   cancelTimer()
-
-  try {
-    const set = await $.theme.set({ backdrop: { scene: sceneName(activeSet, state), glass: false } })
-    if (!set.isDrawn) $.ui.status(set.reason)
-  } catch (error) {
-    $.ui.status(`chibi: ${error instanceof Error ? error.message : String(error)}`)
-  }
+  await update($, mood, () => state)
 
   if (isDemo) return
   if (state === 'happy') timer = $.clock.after(HAPPY_MS, () => void show($, 'idle'))
@@ -68,53 +82,69 @@ export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: COMMAND,
-      description: 'Q 版小人：/chibi on 開啟，off 關閉，demo 輪替預覽，set 換圖組（owl、book）',
+      description: 'Chibi above the prompt: /chibi on, off, demo, set owl|book, bg dark|light|off',
     })
-    const saved = await $.store.get(SET_KEY)
-    if (isSetName(saved)) activeSet = saved
+    const savedSet = await $.store.get(SET_KEY)
+    if (isSetName(savedSet)) await update($, set, () => savedSet)
+    const savedBg = await $.store.get(BG_KEY)
+    if (isBg(savedBg)) await update($, bg, () => savedBg)
     await show($, 'idle', true)
 
     return next(e)
   })
 
   on('command.run', { command: COMMAND }, async ($, e) => {
-    const [arg = '', name] = e.args.trim().toLowerCase().split(/\s+/)
+    const [arg = '', value] = e.args.trim().toLowerCase().split(/\s+/)
 
     if (arg === 'set') {
-      if (!isSetName(name)) return { text: `目前圖組：${activeSet}。用法：/chibi set owl 或 /chibi set book（可選：${SET_NAMES}）` }
-      activeSet = name
-      await $.store.set(SET_KEY, name)
-      await show($, current, true)
-      return { text: `已換成圖組 ${name}，下次開啟也會沿用。` }
+      if (!isSetName(value)) {
+        return { text: `Picture set is ${await read($, set)}. Usage: /chibi set owl or /chibi set book (${SET_NAMES})` }
+      }
+      await update($, set, () => value)
+      await $.store.set(SET_KEY, value)
+
+      return { text: `Picture set changed to ${value}. It's kept for later sessions.` }
+    }
+
+    if (arg === 'bg') {
+      if (!isBg(value)) {
+        return { text: `Background is ${await read($, bg)}. Usage: /chibi bg dark, light or off` }
+      }
+      await update($, bg, () => value)
+      await $.store.set(BG_KEY, value)
+
+      return { text: `Background set to ${value}. It's kept for later sessions.` }
     }
 
     if (arg === 'demo') {
       stopDemo()
-      isOn = true
+      await update($, isOn, () => true)
       isDemo = true
       demoIndex = 0
       await demoStep($)
-      return { text: `預覽輪替中：每 ${DEMO_MS / 1000} 秒依序換 待機 → 思考 → 工作 → 開心 → 出錯 → 休息。/chibi on 結束輪替。` }
+
+      return { text: `Previewing: every ${DEMO_MS / 1000} s, idle → thinking → working → happy → error → rest. /chibi on ends the preview.` }
     }
 
     if (arg === 'off') {
       stopDemo()
-      isOn = false
-      await $.theme.clear()
-      return { text: '小人已關閉。/chibi on 可再開啟。' }
+      await update($, isOn, () => false)
+
+      return { text: 'Chibi hidden. /chibi on shows it again.' }
     }
 
     if (arg === '' || arg === 'on') {
       stopDemo()
-      isOn = true
+      await update($, isOn, () => true)
       await show($, 'idle', true)
-      return { text: '小人已開啟：依情境在 待機／思考／工作／開心／出錯／休息 間切換。' }
+
+      return { text: 'Chibi shown above the prompt. It changes with what Claude is doing.' }
     }
 
-    return { text: '用法：/chibi on、/chibi off、/chibi demo 或 /chibi set owl|book' }
+    return { text: 'Usage: /chibi on, /chibi off, /chibi demo, /chibi set owl|book or /chibi bg dark|light|off' }
   })
 
-  // 只看事件，不讀提問文字
+  // Events only: the prompt text is never read.
   on('prompt.submit', async ($, e, next) => {
     hadError = false
     await show($, 'thinking')
@@ -148,14 +178,20 @@ export const register: Register = on => {
   })
     .catch(($, e, next) => next(e))
 
-  on('ui.render', { component: 'Backdrop' }, ($, e, next) => {
+  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
+    // Only the desktop and mobile apps draw SVG; the terminal gets nothing.
     if (e.surface !== 'desktop' && e.surface !== 'mobile') return next(e)
+    if (e.props.hasSurvey || !(await read($, isOn))) return next(e)
 
-    const parsed = parseScene(e.props.scene)
-    if (parsed === undefined) return next(e)
+    const state = await read($, mood)
+    const chosen = await read($, set)
+    const color = BG_COLORS[await read($, bg)]
+    const { Box, Svg } = $.ui.resolve(e)
 
-    const { Svg } = $.ui.resolve(e)
-
-    return <Svg source={sceneFor(parsed.set, parsed.state)} alt={`右下角的 Q 版小人（${parsed.state}）`} isInteractive />
+    return (
+      <Box justifyContent="flex-end" flexGrow={1} backgroundColor={color}>
+        <Svg source={spriteSvg(chosen, state)} alt={`The ${chosen} chibi (${state})`} height={HEIGHT} />
+      </Box>
+    )
   })
 }

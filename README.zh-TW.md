@@ -2,7 +2,9 @@
 
 [English](README.md) · **繁體中文**
 
-Claude Code **桌面版**的 Q 版小人：固定在聊天畫面右下角，依 Claude 正在做的事自動換圖。
+Claude Code **桌面版**的 Q 版小人：位在提示框上方橫條的右端，依 Claude 正在做的事自動換圖。橫條屬於聊天欄，所以打開側邊面板時小人會跟著聊天欄移動，不會被面板蓋住。
+
+> 本專案是 [UNKNOWNREM/chibi-theme-for-claude-code](https://github.com/UNKNOWNREM/chibi-theme-for-claude-code) 的分支。原版把小人畫在視窗背景上，會被側邊面板蓋住；這個版本改畫在提示框上方的橫條，並新增 `/chibi bg`。
 
 圖組 **owl**（預設，原創）：
 
@@ -26,28 +28,30 @@ Claude Code **桌面版**的 Q 版小人：固定在聊天畫面右下角，依 
 終端機工作階段的提示列：
 
 ```
-/plugin install chibi-theme-for-claude-code --marketplace UNKNOWNREM/chibi-theme-for-claude-code
+/plugin install chibi-theme-for-claude-code --marketplace minh-ht/chibi-theme-for-claude-code
 ```
 
 在 shell 裡：
 
 ```bash
-claude plugin install chibi-theme-for-claude-code --marketplace UNKNOWNREM/chibi-theme-for-claude-code
+claude plugin install chibi-theme-for-claude-code --marketplace minh-ht/chibi-theme-for-claude-code
 ```
 
-桌面版不能執行 `/plugin`：點提示框旁的 **+**，選 **Plugins**，**Add marketplace** 填入 `UNKNOWNREM/chibi-theme-for-claude-code`，再按 **Add plugin**。
+桌面版不能執行 `/plugin`：點提示框旁的 **+**，選 **Plugins**，**Add marketplace** 填入 `minh-ht/chibi-theme-for-claude-code`，再按 **Add plugin**。
 
 ### 使用
 
 - `/chibi` 或 `/chibi on`：開啟（每個新工作階段開始時也會自動開啟）
-- `/chibi off`：在這個工作階段關閉
+- `/chibi off`：在這個工作階段隱藏
 - `/chibi set owl` 或 `/chibi set book`：選圖組（下次開啟也會沿用）
 - `/chibi demo`：每 3.5 秒輪流顯示六張圖；`/chibi on` 結束預覽
+- `/chibi bg dark`、`/chibi bg light` 或 `/chibi bg off`：橫條內小人後方的底色（下次開啟也會沿用）。桌面版不會告訴外掛目前是淺色還是深色，請選和你的主題相符的；`off` 保留橫條原本的灰色
 
 ### 注意
 
-- 只在桌面版繪製。一個工作階段同時只有一個主題，所以會取代其他背景類 mod 的主題。
-- 只依事件反應（送出提問、執行工具、回合結束），不讀你的提問文字，不發網路請求、不啟動程序、不讀你的檔案。唯一保存的是你選的圖組，存在外掛自己的小設定檔裡。
+- 只在能繪製 SVG 的桌面版與行動版顯示，終端機不顯示。不改動工作階段的主題，可與背景類 mod 並用。
+- 橫條是提示框上方實際佔位的一列：小人高 96 px，會把對話往上推同樣的高度。橫條外圍的灰框屬於桌面版本身，`/chibi bg` 只塗框內的區域。桌面版在橫條顯示問卷時，小人會先讓位。
+- 只依事件反應（送出提問、執行工具、回合結束），不讀你的提問文字，不發網路請求、不啟動程序、不讀你的檔案。唯一保存的是你選的圖組和底色，存在外掛自己的小設定檔裡。
 - 每張圖都是內嵌在 SVG 裡的像素向量圖，因為桌面版不會載入 SVG 內的圖片，所以畫面刻意是小而有方塊感的風格。
 - 內含兩組各六張圖。**owl** 是作者自行以 AI 生成的原創作品（MIT）。**book** 是以 ZipZipPipe 的角色立繪為參考、由 AI 生成（[原作](https://www.bilibili.com/opus/1239937623660691478)），實際參考的是 Ninon 投稿的設定圖（[#124](https://github.com/lmy414/ai-girl-stickers/issues/124)）；存檔標註其授權狀態為「不明」，**不在** MIT 授權範圍內，詳見 `NOTICE.md`。
 
