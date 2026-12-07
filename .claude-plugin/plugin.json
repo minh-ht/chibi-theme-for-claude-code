@@ -1,6 +1,6 @@
 {
   "name": "chibi-theme-for-claude-code",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Claude Code 桌面版：提示框上方的 Q 版小人，依 待機／思考／工作／開心／出錯／休息 自動換圖。A chibi companion above the prompt in the Claude Code desktop app that reacts to what Claude is doing.",
   "author": {
     "name": "UNKNOWNREM"

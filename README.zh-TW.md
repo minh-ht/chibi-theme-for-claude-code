@@ -45,7 +45,8 @@ claude plugin install chibi-theme-for-claude-code --marketplace minh-ht/chibi-th
 - `/chibi off`：在這個工作階段隱藏
 - `/chibi set owl` 或 `/chibi set book`：選圖組（下次開啟也會沿用）
 - `/chibi demo`：每 3.5 秒輪流顯示六張圖；`/chibi on` 結束預覽
-- `/chibi bg dark`、`/chibi bg light` 或 `/chibi bg off`：橫條內小人後方的底色（下次開啟也會沿用）。桌面版不會告訴外掛目前是淺色還是深色，請選和你的主題相符的；`off` 保留橫條原本的灰色
+- `/chibi bg panel`（預設）、`/chibi bg card` 或 `/chibi bg page`：橫條內小人後方的底色，取自桌面版本身的主題色，會自動跟著淺色／深色模式切換。`panel` 與橫條原本的灰色相同（下次開啟也會沿用）
+- `/chibi bg dark`、`/chibi bg light` 或 `/chibi bg off`：改用固定的顏色。`dark` 與 `light` 不隨模式改變，`off` 則不上色
 
 ### 注意
 
