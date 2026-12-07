@@ -45,7 +45,8 @@ In the desktop app, where `/plugin` does not run: click **+** next to the prompt
 - `/chibi off` — hide it for this session
 - `/chibi set owl` or `/chibi set book` — pick the picture set (remembered across sessions)
 - `/chibi demo` — cycle through all six pictures every 3.5 s; `/chibi on` ends the preview
-- `/chibi bg dark`, `/chibi bg light` or `/chibi bg off` — the color behind the chibi inside the band (remembered across sessions). The band gets no light/dark signal from the app, so pick the one that matches your theme; `off` leaves the band's own gray
+- `/chibi bg panel` (default), `/chibi bg card` or `/chibi bg page` — the color behind the chibi inside the band, taken from the app's own theme, so it follows light and dark mode by itself. `panel` matches the band's own gray (remembered across sessions)
+- `/chibi bg dark`, `/chibi bg light` or `/chibi bg off` — a fixed color instead: `dark` and `light` don't change with the mode, and `off` paints nothing
 
 ## Notes
 

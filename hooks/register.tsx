@@ -27,21 +27,27 @@ const REST_MS = 5 * 60 * 1000
 const DEMO_MS = 3500
 const ORDER: State[] = ['idle', 'thinking', 'working', 'happy', 'error', 'rest']
 
-// The band gets no light/dark signal, so the person picks the paint behind the
-// chibi with /chibi bg. It covers the band's gray inside its frame.
+// Palette names follow the app's light/dark mode, so the paint behind the chibi
+// matches the theme on its own. panel (surface-2, the default) matches the
+// band's own gray. page (surface-0) and card (surface-1) are other app
+// surfaces. dark and light stay as fixed paints.
 const BG_COLORS: Record<Bg, string | undefined> = {
+  page: 'surface-0',
+  card: 'surface-1',
+  panel: 'surface-2',
   dark: '#191919',
   light: '#faf9f5',
   off: undefined,
 }
+const BG_NAMES = 'page, card, panel, dark, light or off'
 
 const mood = atom({ plugin: 'chibi-theme-for-claude-code', key: 'mood' } as const, 'idle')
 const set = atom({ plugin: 'chibi-theme-for-claude-code', key: 'set' } as const, 'owl')
-const bg = atom({ plugin: 'chibi-theme-for-claude-code', key: 'bg' } as const, 'dark')
+const bg = atom({ plugin: 'chibi-theme-for-claude-code', key: 'bg' } as const, 'panel')
 const isOn = atom({ plugin: 'chibi-theme-for-claude-code', key: 'isOn' } as const, true)
 
 function isBg(value: unknown): value is Bg {
-  return value === 'dark' || value === 'light' || value === 'off'
+  return typeof value === 'string' && Object.hasOwn(BG_COLORS, value)
 }
 
 // Module variables: they start over on a reload.
@@ -82,7 +88,7 @@ export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: COMMAND,
-      description: 'Chibi above the prompt: /chibi on, off, demo, set owl|book, bg dark|light|off',
+      description: 'Chibi above the prompt: /chibi on, off, demo, set owl|book, bg page|card|panel|dark|light|off',
     })
     const savedSet = await $.store.get(SET_KEY)
     if (isSetName(savedSet)) await update($, set, () => savedSet)
@@ -108,7 +114,7 @@ export const register: Register = on => {
 
     if (arg === 'bg') {
       if (!isBg(value)) {
-        return { text: `Background is ${await read($, bg)}. Usage: /chibi bg dark, light or off` }
+        return { text: `Background is ${await read($, bg)}. Usage: /chibi bg ${BG_NAMES}` }
       }
       await update($, bg, () => value)
       await $.store.set(BG_KEY, value)
@@ -141,7 +147,7 @@ export const register: Register = on => {
       return { text: 'Chibi shown above the prompt. It changes with what Claude is doing.' }
     }
 
-    return { text: 'Usage: /chibi on, /chibi off, /chibi demo, /chibi set owl|book or /chibi bg dark|light|off' }
+    return { text: 'Usage: /chibi on, /chibi off, /chibi demo, /chibi set owl|book or /chibi bg page|card|panel|dark|light|off' }
   })
 
   // Events only: the prompt text is never read.
