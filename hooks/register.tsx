@@ -2,7 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, Timer } from 'claude-code'
 
 import type { Bg } from '../types'
-import { isSetName, spriteSvg } from './scene'
+import { isSetName, spritePixels, spriteSvg } from './scene'
 import type { State } from './scene'
 
 const COMMAND = 'chibi'
@@ -22,6 +22,10 @@ const SET_NAMES = 'owl (original), book'
 //   happy     a turn finished without errors (6 s, then idle)
 //   rest      idle for 5 minutes
 const HEIGHT = 96
+// In the terminal: rows tall, and a cell's height over its width (Ghostty's
+// default font is about 2.1), which keeps the sprite's proportions.
+const TERMINAL_ROWS = 6
+const CELL_ASPECT = 2.1
 const HAPPY_MS = 6000
 const REST_MS = 5 * 60 * 1000
 const DEMO_MS = 3500
@@ -185,18 +189,34 @@ export const register: Register = on => {
     .catch(($, e, next) => next(e))
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    // Only the desktop and mobile apps draw SVG; the terminal gets nothing.
-    if (e.surface !== 'desktop' && e.surface !== 'mobile') return next(e)
     if (e.props.hasSurvey || !(await read($, isOn))) return next(e)
 
     const state = await read($, mood)
     const chosen = await read($, set)
+    const alt = `The ${chosen} chibi (${state})`
+
+    // The terminal draws the sprite as real pixels where it can (kitty,
+    // Ghostty, iTerm2 3.5+) and the alt text elsewhere. A new source on a
+    // redraw replaces the picture in place, so a mood change needs no blit.
+    if (e.surface === 'terminal') {
+      const { Box, Image } = $.ui.resolve(e)
+      const pixels = spritePixels(chosen, state)
+      const columns = Math.round((TERMINAL_ROWS * CELL_ASPECT * pixels.width) / pixels.height)
+
+      return (
+        <Box justifyContent="flex-end" flexGrow={1}>
+          <Image key="chibi" source={pixels} columns={columns} rows={TERMINAL_ROWS} alt={alt} />
+        </Box>
+      )
+    }
+
+    if (e.surface !== 'desktop' && e.surface !== 'mobile') return next(e)
     const color = BG_COLORS[await read($, bg)]
     const { Box, Svg } = $.ui.resolve(e)
 
     return (
       <Box justifyContent="flex-end" flexGrow={1} backgroundColor={color}>
-        <Svg source={spriteSvg(chosen, state)} alt={`The ${chosen} chibi (${state})`} height={HEIGHT} />
+        <Svg source={spriteSvg(chosen, state)} alt={alt} height={HEIGHT} />
       </Box>
     )
   })
