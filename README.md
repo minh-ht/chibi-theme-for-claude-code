@@ -2,7 +2,7 @@
 
 **English** · [繁體中文](README.zh-TW.md)
 
-A chibi companion for the **Claude Code desktop app**. It sits at the right end of the band above the prompt box and changes picture with what Claude is doing. The band is part of the chat column, so the chibi moves with the chat when you open a side panel and is never covered by one.
+A chibi companion for the **Claude Code desktop app** and for **terminals that show pictures** (Ghostty, kitty, iTerm2 3.5+). It sits at the right end of the band above the prompt box and changes picture with what Claude is doing. The band is part of the chat column, so the chibi moves with the chat when you open a side panel and is never covered by one.
 
 > This is a fork of [UNKNOWNREM/chibi-theme-for-claude-code](https://github.com/UNKNOWNREM/chibi-theme-for-claude-code). The original draws the chibi on the window's backdrop, where side panels cover it; this version draws it in the band above the prompt instead, and adds `/chibi bg`.
 
@@ -50,10 +50,10 @@ In the desktop app, where `/plugin` does not run: click **+** next to the prompt
 
 ## Notes
 
-- It draws only in the desktop and mobile apps, which draw SVG; the terminal shows nothing. It doesn't touch the session's theme, so it works alongside backdrop mods.
+- It draws in the desktop and mobile apps as SVG, and in the terminal as a real picture where the terminal can show one: Ghostty, kitty, or iTerm2 3.5 and later. There it is 6 rows tall. Other terminals show a dim line of text instead, such as "The owl chibi (idle)". Inside tmux it needs `allow-passthrough` and `focus-events` on. `/chibi bg` applies to the apps only. It doesn't touch the session's theme, so it works alongside backdrop mods.
 - The band is a real row above the prompt: the chibi (96 px tall) pushes the conversation up by its height. The gray frame around the band is the app's own; `/chibi bg` paints only the area inside it. When the app shows a survey in the band, the chibi steps aside.
 - It reacts to events only (prompt sent, tool run, turn finished). It does not read your prompt text, makes no network requests, starts no processes and reads no files of yours. The only things it keeps are the picture set and background you chose, in the plugin's own small settings store.
-- Each picture is a pixel-vector drawing embedded in the SVG, because the desktop app does not load images inside an SVG. The pictures are small and blocky by design.
+- Each picture is a pixel-vector drawing embedded in the SVG, because the desktop app does not load images inside an SVG. The pictures are small and blocky by design. In the terminal, the plugin turns the same drawing into raw pixels itself, so both show exactly the same picture.
 - Two sets of six pictures. **owl** is original AI-generated artwork by the author (MIT). **book** is AI-generated from a character illustration by ZipZipPipe ([original](https://www.bilibili.com/opus/1239937623660691478)), via a setting sheet submitted by Ninon ([#124](https://github.com/lmy414/ai-girl-stickers/issues/124)); the archive lists its license status as unknown, and it is **not** covered by the MIT license. See `NOTICE.md`.
 
 ## License
