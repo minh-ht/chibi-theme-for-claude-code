@@ -27,9 +27,33 @@ const PATH = /<path fill="#([0-9a-f]{6})" d="([^"]*)"/g
 const COMMAND = /([Mmhvz])\s*(-?\d+(?:\.\d+)?)?(?:[\s,]+(-?\d+(?:\.\d+)?))?/g
 const cache = new Map<string, Pixels>()
 
+export type Raw = { data: Uint8Array; width: number; height: number }
+
+const rawCache = new Map<string, Raw>()
+
 export function spritePixels(set: SetName, state: State): Pixels {
   const cacheKey = `${set}/${state}`
   const cached = cache.get(cacheKey)
+  if (cached) return cached
+
+  const pixels = encodePixels(spriteRaw(set, state))
+  cache.set(cacheKey, pixels)
+
+  return pixels
+}
+
+export function encodePixels(raw: Raw): Pixels {
+  // The engine's runtime has Uint8Array#toBase64 (ES2025), as the API's own
+  // examples use; TypeScript's default lib does not list it yet.
+  const encoded = (raw.data as Uint8Array & { toBase64(): string }).toBase64()
+
+  return { rgba: encoded, width: raw.width, height: raw.height }
+}
+
+// The sprite's RGBA bytes, shared: copy before changing them.
+export function spriteRaw(set: SetName, state: State): Raw {
+  const cacheKey = `${set}/${state}`
+  const cached = rawCache.get(cacheKey)
   if (cached) return cached
 
   const s = SETS[set][state]
@@ -68,13 +92,10 @@ export function spritePixels(set: SetName, state: State): Pixels {
     }
   }
 
-  // The engine's runtime has Uint8Array#toBase64 (ES2025), as the API's own
-  // examples use; TypeScript's default lib does not list it yet.
-  const encoded = (data as Uint8Array & { toBase64(): string }).toBase64()
-  const pixels = { rgba: encoded, width: s.w, height: s.h }
-  cache.set(cacheKey, pixels)
+  const raw = { data, width: s.w, height: s.h }
+  rawCache.set(cacheKey, raw)
 
-  return pixels
+  return raw
 }
 
 function fillRect(
