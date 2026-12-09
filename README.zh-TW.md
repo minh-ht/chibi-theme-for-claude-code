@@ -45,12 +45,13 @@ claude plugin install chibi-theme-for-claude-code --marketplace minh-ht/chibi-th
 - `/chibi off`：在這個工作階段隱藏
 - `/chibi set owl` 或 `/chibi set book`：選圖組（下次開啟也會沿用）
 - `/chibi demo`：每 3.5 秒輪流顯示六張圖；`/chibi on` 結束預覽
+- `/chibi anim on`（預設）或 `/chibi anim off`：終端機中的小動畫，包括眨眼與燈籠閃爍（下次開啟也會沿用）
 - `/chibi bg panel`（預設）、`/chibi bg card` 或 `/chibi bg page`：橫條內小人後方的底色，取自桌面版本身的主題色，會自動跟著淺色／深色模式切換。`panel` 與橫條原本的灰色相同（下次開啟也會沿用）
 - `/chibi bg dark`、`/chibi bg light` 或 `/chibi bg off`：改用固定的顏色。`dark` 與 `light` 不隨模式改變，`off` 則不上色
 
 ### 注意
 
-- 桌面版與行動版以 SVG 顯示；終端機若能顯示圖片（Ghostty、kitty、iTerm2 3.5 以上）則以真正的圖片顯示，高 6 列。其他終端機改顯示一行淡色文字，例如「The owl chibi (idle)」。在 tmux 內需開啟 `allow-passthrough` 與 `focus-events`。`/chibi bg` 只作用於桌面版與行動版。不改動工作階段的主題，可與背景類 mod 並用。
+- 桌面版與行動版以 SVG 顯示；終端機若能顯示圖片（Ghostty、kitty、iTerm2 3.5 以上）則以真正的圖片顯示，高 6 列，並帶有小動畫：女孩睜著眼時會眨眼，肩上的貓頭鷹會自己眨眼，燈籠會閃爍。**book** 圖組在待機、思考、工作與出錯時會眨眼。每一格都是同一張像素圖、只重畫一小塊，所以畫風不變。外掛讀不到 Claude Code 的「減少動態效果」設定，要停止動畫請用 `/chibi anim off`。其他終端機改顯示一行淡色文字，例如「The owl chibi (idle)」。在 tmux 內需開啟 `allow-passthrough` 與 `focus-events`。`/chibi bg` 只作用於桌面版與行動版。不改動工作階段的主題，可與背景類 mod 並用。
 - 橫條是提示框上方實際佔位的一列：小人高 96 px，會把對話往上推同樣的高度。橫條外圍的灰框屬於桌面版本身，`/chibi bg` 只塗框內的區域。桌面版在橫條顯示問卷時，小人會先讓位。
 - 只依事件反應（送出提問、執行工具、回合結束），不讀你的提問文字，不發網路請求、不啟動程序、不讀你的檔案。唯一保存的是你選的圖組和底色，存在外掛自己的小設定檔裡。
 - 每張圖都是內嵌在 SVG 裡的像素向量圖，因為桌面版不會載入 SVG 內的圖片，所以畫面刻意是小而有方塊感的風格。在終端機中，外掛會自行把同一張圖轉成像素，兩邊顯示的圖完全相同。
